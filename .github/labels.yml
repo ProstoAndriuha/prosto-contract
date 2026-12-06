@@ -1,0 +1,36 @@
+- name: good first issue
+  color: "7057ff"
+  description: Good entry point for new contributors
+- name: help wanted
+  color: "008672"
+  description: Extra attention and community PRs welcome
+- name: bug
+  color: "d73a4a"
+  description: Something isn't working
+- name: enhancement
+  color: "a2eeef"
+  description: New feature or request
+- name: documentation
+  color: "0075ca"
+  description: Improvements or additions to documentation
+- name: performance
+  color: "fbca04"
+  description: Speed, memory, or allocation improvements
+- name: integration
+  color: "1d76db"
+  description: CI/CD, GitHub Action, pre-commit, or wrapper integration
+- name: testing
+  color: "bfd4f2"
+  description: Unit, integration, fuzz, or benchmark tests
+- name: security
+  color: "b60205"
+  description: Security hardening, input limits, or vulnerability fixes
+- name: discussion
+  color: "d876e3"
+  description: Design discussion or architecture RFC
+- name: breaking change
+  color: "e99695"
+  description: Backward-incompatible change
+- name: roadmap
+  color: "0e8a16"
+  description: Tracked milestone item

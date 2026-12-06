@@ -1,0 +1,6 @@
+- id: prosto-contract-check
+  name: ProstoContract compatibility check
+  description: Compare contract files or schemas with prosto-contract
+  entry: prosto-contract check
+  language: system
+  pass_filenames: false

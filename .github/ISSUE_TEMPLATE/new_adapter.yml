@@ -1,0 +1,28 @@
+name: New Adapter or Rule
+description: Propose a new format adapter (TOML, OpenAPI, ENV, CSV) or compatibility rule
+title: "[Adapter/Rule]: "
+labels: ["enhancement", "help wanted"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Extension type
+      options:
+        - Format Adapter (pkg/contract.Adapter)
+        - Compatibility Rule (PCxxx)
+        - Output Reporter
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Contract semantics & examples
+      description: Explain whether this checks structural samples or formal schemas, and give breaking vs compatible examples.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contributor
+    attributes:
+      label: Contribution interest
+      options:
+        - label: I would like to implement this via a Pull Request

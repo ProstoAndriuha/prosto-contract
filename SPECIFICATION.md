@@ -1,0 +1,44 @@
+# ProstoContract Specification
+
+## 1. Sample vs. Schema Separation
+
+ProstoContract distinguishes two contract kinds:
+
+- **`sample`** (`json`, `yaml`): Concrete payload or config instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types, and missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
+- **`schema`** (`jsonschema`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
+
+Comparing a `sample` file directly against a `schema` file is rejected with exit code `2`.
+
+## 2. Exit Codes
+
+| Exit Code | Meaning |
+| :---: | :--- |
+| `0` | Compatible (no findings meeting `fail_on` threshold) |
+| `1` | Compatibility check failed (breaking findings detected) |
+| `2` | Usage error, I/O error, parse/limit failure, invalid policy, or sample/schema mismatch |
+
+## 3. Built-in Rules (`PC001`–`PC015`)
+
+| Rule ID | Default Severity | Description |
+| :--- | :---: | :--- |
+| `PC001` | `error` | Value or schema type changed incompatibly |
+| `PC002` | `error` | Existing property was removed |
+| `PC003` | `warning` | Removed property appears renamed to a sibling property |
+| `PC004` | `info` | New property was added |
+| `PC005` | `error` | Required property added in schema |
+| `PC006` | `info` | Property is no longer required in schema |
+| `PC007` | `error` | Schema validation constraint became stricter |
+| `PC008` | `info` | Schema validation constraint became more permissive |
+| `PC009` | `error` | Allowed enum value was removed |
+| `PC010` | `info` | New allowed enum value was added |
+| `PC011` | `error` | `additionalProperties` restricted to `false` |
+| `PC012` | `info` | `additionalProperties` relaxed to `true` |
+| `PC013` | `error` | Nullable field no longer permits `null` |
+| `PC014` | `error` | Array item type or schema changed incompatibly |
+| `PC015` | `warning` | Field or schema node marked as deprecated |
+
+## 4. Policy Modes
+
+- **`backward` (default):** Errors fail; warnings (`PC003`, `PC015`) do not fail unless `fail_on: warning`.
+- **`strict`:** Upgrades warnings to errors.
+- **`lenient`:** Downgrades `PC007` and `PC011` from `error` to `warning`.

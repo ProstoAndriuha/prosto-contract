@@ -1,0 +1,170 @@
+name: "ProstoContract"
+description: "Check data contracts, schemas, and configurations for breaking changes"
+author: "ProstoAndriuha"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  old:
+    description: "Path to baseline (old) contract file"
+    required: true
+  new:
+    description: "Path to candidate (new) contract file"
+    required: true
+  adapter:
+    description: "Contract adapter (auto, json, jsonschema, yaml)"
+    required: false
+    default: "auto"
+  format:
+    description: "Report output format (text, json, markdown, sarif)"
+    required: false
+    default: "text"
+  policy:
+    description: "Path to YAML policy file"
+    required: false
+    default: ""
+  mode:
+    description: "Compatibility mode override (backward, strict, lenient)"
+    required: false
+    default: ""
+  fail-on:
+    description: "Minimum severity to fail on (error, warning)"
+    required: false
+    default: ""
+  version:
+    description: "ProstoContract release tag to download"
+    required: false
+    default: "v0.1.0"
+
+outputs:
+  passed:
+    description: "Whether the compatibility check passed (true or false)"
+    value: ${{ steps.run.outputs.passed }}
+  errors:
+    description: "Number of error-level findings"
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: "Number of warning-level findings"
+    value: ${{ steps.run.outputs.warnings }}
+  exit-code:
+    description: "ProstoContract exit code (0, 1, or 2)"
+    value: ${{ steps.run.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download and verify ProstoContract binary
+      id: install
+      shell: bash
+      env:
+        PC_VERSION: ${{ inputs.version }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
+      run: |
+        set -euo pipefail
+        case "${RUNNER_OS_NAME}" in
+          Linux) os="linux" ;;
+          macOS) os="darwin" ;;
+          *)
+            echo "::error::Unsupported runner OS: ${RUNNER_OS_NAME}"
+            exit 2
+            ;;
+        esac
+        case "${RUNNER_ARCH_NAME}" in
+          X64) arch="amd64" ;;
+          ARM64) arch="arm64" ;;
+          *)
+            echo "::error::Unsupported runner architecture: ${RUNNER_ARCH_NAME}"
+            exit 2
+            ;;
+        esac
+
+        ver_no_v="${PC_VERSION#v}"
+        archive="prosto-contract_${ver_no_v}_${os}_${arch}.tar.gz"
+        base_url="https://github.com/ProstoAndriuha/prosto-contract/releases/download/${PC_VERSION}"
+
+        tmp_dir="$(mktemp -d)"
+        curl -fsSL "${base_url}/${archive}" -o "${tmp_dir}/${archive}"
+        curl -fsSL "${base_url}/checksums.txt" -o "${tmp_dir}/checksums.txt"
+
+        (
+          cd "${tmp_dir}"
+          expected_line="$(grep -F "  ${archive}" checksums.txt || true)"
+          if [ -z "${expected_line}" ]; then
+            echo "::error::Checksum entry not found for ${archive}"
+            exit 2
+          fi
+          if command -v sha256sum >/dev/null 2>&1; then
+            printf '%s\n' "${expected_line}" | sha256sum -c -
+          else
+            printf '%s\n' "${expected_line}" | shasum -a 256 -c -
+          fi
+        )
+
+        tar -xzf "${tmp_dir}/${archive}" -C "${tmp_dir}" prosto-contract
+        chmod +x "${tmp_dir}/prosto-contract"
+        echo "bin=${tmp_dir}/prosto-contract" >> "${GITHUB_OUTPUT}"
+
+    - name: Run ProstoContract check
+      id: run
+      shell: bash
+      env:
+        PC_BIN: ${{ steps.install.outputs.bin }}
+        PC_OLD: ${{ inputs.old }}
+        PC_NEW: ${{ inputs.new }}
+        PC_ADAPTER: ${{ inputs.adapter }}
+        PC_FORMAT: ${{ inputs.format }}
+        PC_POLICY: ${{ inputs.policy }}
+        PC_MODE: ${{ inputs.mode }}
+        PC_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        common_args=(check "${PC_OLD}" "${PC_NEW}" --adapter "${PC_ADAPTER}")
+        if [ -n "${PC_POLICY}" ]; then
+          common_args+=(--policy "${PC_POLICY}")
+        fi
+        if [ -n "${PC_MODE}" ]; then
+          common_args+=(--mode "${PC_MODE}")
+        fi
+        if [ -n "${PC_FAIL_ON}" ]; then
+          common_args+=(--fail-on "${PC_FAIL_ON}")
+        fi
+
+        set +e
+        "${PC_BIN}" "${common_args[@]}" --format "${PC_FORMAT}"
+        exit_code=$?
+        set -e
+
+        json_file="$(mktemp)"
+        set +e
+        "${PC_BIN}" "${common_args[@]}" --format json --output "${json_file}" >/dev/null 2>&1
+        set -e
+
+        passed="false"
+        errors="0"
+        warnings="0"
+        if [ -s "${json_file}" ] && command -v python3 >/dev/null 2>&1; then
+          eval "$(python3 - "${json_file}" <<'PY'
+import json, sys
+with open(sys.argv[1], "r", encoding="utf-8") as fh:
+    data = json.load(fh)
+s = data.get("summary", {})
+print(f"passed={'true' if data.get('passed') else 'false'}")
+print(f"errors={int(s.get('errors', 0))}")
+print(f"warnings={int(s.get('warnings', 0))}")
+PY
+)"
+        elif [ "${exit_code}" -eq 0 ]; then
+          passed="true"
+        fi
+        rm -f "${json_file}"
+
+        {
+          echo "passed=${passed}"
+          echo "errors=${errors}"
+          echo "warnings=${warnings}"
+          echo "exit_code=${exit_code}"
+        } >> "${GITHUB_OUTPUT}"
+
+        exit "${exit_code}"

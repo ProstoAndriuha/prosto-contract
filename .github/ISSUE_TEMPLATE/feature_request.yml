@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose an improvement to the CLI, diff engine, reports, or integrations
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What compatibility scenario or workflow gap are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution & acceptance criteria
+      description: Describe the desired behavior, flags, or output format.
+    validations:
+      required: true

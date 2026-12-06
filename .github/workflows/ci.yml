@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with race detector
+        run: go test -race -v ./...
+
+      - name: Fuzz smoke tests
+        run: |
+          go test ./adapters/json -fuzz=FuzzJSONAdapter -fuzztime=3s
+          go test ./adapters/yaml -fuzz=FuzzYAMLAdapter -fuzztime=3s
+          go test ./adapters/jsonschema -fuzz=FuzzJSONSchemaAdapter -fuzztime=3s
+
+      - name: Build CLI
+        run: go build -trimpath -o bin/prosto-contract ./cmd/prosto-contract
