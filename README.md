@@ -60,9 +60,16 @@ Compatibility check failed
 Exit code: 1
 ```
 
+Use `--quiet` (or `-q`) to hide info-level findings in text reports without
+changing the summary, policy result, or exit code. JSON, Markdown, and SARIF
+reports are unaffected.
+
 ### More Examples
 
 ```bash
+# Keep warnings and errors visible while hiding info-level text rows
+./bin/prosto-contract check examples/json/old.json examples/json/new.json --quiet
+
 # Check JSON Schema evolution and render Markdown for a PR comment
 ./bin/prosto-contract check examples/jsonschema/old.schema.json examples/jsonschema/new.schema.json --format markdown
 
