@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserProfile",
+  "type": "object",
+  "required": ["id", "email", "tenant_id"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "email": { "type": "string", "format": "email" },
+    "role": { "type": "string", "enum": ["admin", "member"] },
+    "bio": { "type": "string", "maxLength": 140, "nullable": false },
+    "tenant_id": { "type": "string", "minLength": 3 }
+  }
+}

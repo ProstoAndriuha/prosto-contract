@@ -1,0 +1,10 @@
+# ProstoContract compatibility policy
+mode: backward
+fail_on: error
+
+rules:
+  PC003: warning # possible rename
+  PC004: info    # property added
+
+ignore_paths:
+  - /_metadata/*

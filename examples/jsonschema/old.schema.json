@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserProfile",
+  "type": "object",
+  "required": ["id", "email"],
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "email": { "type": "string", "format": "email" },
+    "role": { "type": "string", "enum": ["admin", "member", "viewer"] },
+    "bio": { "type": "string", "maxLength": 200, "nullable": true }
+  }
+}

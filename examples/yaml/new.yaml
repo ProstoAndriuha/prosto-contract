@@ -1,0 +1,7 @@
+service:
+  name: payments-api
+  port: "8080"
+  timeout_ms: 2000
+features:
+  webhooks: true
+  tracing: true
