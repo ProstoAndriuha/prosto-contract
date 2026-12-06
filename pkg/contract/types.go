@@ -7,6 +7,8 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"slices"
+	"sort"
 	"strings"
 )
 
@@ -153,4 +155,42 @@ func JoinPointer(parent, segment string) string {
 		return "/" + escaped
 	}
 	return parent + "/" + escaped
+}
+
+// MergeSampleNodes merges two normalized sample nodes into a single union representation.
+func MergeSampleNodes(a, b *Node) *Node {
+	if a == nil {
+		return b
+	}
+	if b == nil {
+		return a
+	}
+
+	for _, t := range b.Types {
+		if !slices.Contains(a.Types, t) {
+			a.Types = append(a.Types, t)
+		}
+	}
+	sort.Slice(a.Types, func(i, j int) bool { return a.Types[i] < a.Types[j] })
+	a.Nullable = a.Nullable || b.Nullable
+
+	if len(b.Properties) > 0 {
+		if a.Properties == nil {
+			a.Properties = make(map[string]*Node, len(b.Properties))
+		}
+		for k, prop := range b.Properties {
+			if existing, ok := a.Properties[k]; ok {
+				a.Properties[k] = MergeSampleNodes(existing, prop)
+			} else {
+				a.Properties[k] = prop
+			}
+		}
+	}
+	if b.Items != nil {
+		a.Items = MergeSampleNodes(a.Items, b.Items)
+	}
+	if a.ValueHash != b.ValueHash {
+		a.ValueHash = ""
+	}
+	return a
 }
