@@ -42,3 +42,8 @@ Comparing a `sample` file directly against a `schema` file is rejected with exit
 - **`backward` (default):** Errors fail; warnings (`PC003`, `PC015`) do not fail unless `fail_on: warning`.
 - **`strict`:** Upgrades warnings to errors.
 - **`lenient`:** Downgrades `PC007` and `PC011` from `error` to `warning`.
+
+## 5. JSON Schema Composition (`allOf`, `oneOf`, `anyOf`)
+
+- **`allOf`:** Sub-schemas are merged conjunctively—properties are combined recursively, `required` sets are unioned, `additionalProperties: false` takes precedence, and validation bounds pick the stricter constraint.
+- **`oneOf` / `anyOf`:** Branch types are normalized into sorted union `Types`, `{"type": "null"}` branches mark the node `Nullable`, single non-null branches preserve their properties and constraints alongside nullability, and multi-branch object unions merge properties while intersecting universally required fields.
