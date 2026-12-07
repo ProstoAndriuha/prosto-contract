@@ -189,6 +189,138 @@ func TestCLINestedArrayRegression(t *testing.T) {
 	}
 }
 
+func TestCLIJSONSchemaCompositionEvolution(t *testing.T) {
+	dir := t.TempDir()
+	oldPath := filepath.Join(dir, "old.schema.json")
+	compatPath := filepath.Join(dir, "compat.schema.json")
+	breakPath := filepath.Join(dir, "break.schema.json")
+
+	oldSchema := `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {"$ref": "#/$defs/Base"},
+    {
+      "type": "object",
+      "properties": {
+        "note": {
+          "anyOf": [
+            {"type": "string", "maxLength": 100},
+            {"type": "null"}
+          ]
+        },
+        "channel": {
+          "oneOf": [
+            {"type": "string"},
+            {"type": "integer"}
+          ]
+        }
+      }
+    }
+  ]
+}`
+
+	// Compatible: widen channel union to allow boolean and relax note maxLength.
+	compatSchema := `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {"$ref": "#/$defs/Base"},
+    {
+      "type": "object",
+      "properties": {
+        "note": {
+          "anyOf": [
+            {"type": "string", "maxLength": 200},
+            {"type": "null"}
+          ]
+        },
+        "channel": {
+          "oneOf": [
+            {"type": "string"},
+            {"type": "integer"},
+            {"type": "boolean"}
+          ]
+        }
+      }
+    }
+  ]
+}`
+
+	// Breaking: add required via allOf (PC005), drop null from anyOf (PC013), drop integer from oneOf (PC001).
+	breakSchema := `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {"$ref": "#/$defs/Base"},
+    {
+      "type": "object",
+      "required": ["tenant"],
+      "properties": {
+        "tenant": {"type": "string"},
+        "note": {
+          "anyOf": [
+            {"type": "string", "maxLength": 100}
+          ]
+        },
+        "channel": {
+          "oneOf": [
+            {"type": "string"}
+          ]
+        }
+      }
+    }
+  ]
+}`
+
+	for p, body := range map[string]string{oldPath: oldSchema, compatPath: compatSchema, breakPath: breakSchema} {
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := cli.Execute([]string{"check", oldPath, compatPath}, &stdout, &stderr, cli.BuildInfo{Version: "0.1.0"}); code != 0 {
+		t.Fatalf("compatible composition check exited %d: stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := cli.Execute([]string{"check", oldPath, breakPath}, &stdout, &stderr, cli.BuildInfo{Version: "0.1.0"}); code != 1 {
+		t.Fatalf("breaking composition check exited %d, want 1", code)
+	}
+	out := stdout.String()
+	for _, want := range []string{"PC001  /channel", "PC013  /note", "PC005  /tenant"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("expected %q in breaking composition output:\n%s", want, out)
+		}
+	}
+}
+
 func TestCLIQuietHidesOnlyTextInfo(t *testing.T) {
 	root := repoRoot(t)
 	oldPath := filepath.Join(root, "examples", "json", "old.json")
