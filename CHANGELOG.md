@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
 ### Added
-- Support for JSON Schema `allOf`, `oneOf`, and `anyOf` composition in `adapters/jsonschema`, including `$ref` merging, stricter bound resolution, and nullable `[T, null]` branch unwrapping.
+- Support for JSON Schema `allOf`, `oneOf`, and `anyOf` composition in `adapters/jsonschema`, including `$ref` merging, stricter bound resolution, and nullable `[T, null]` branch unwrapping (#11).
+- `--quiet` CLI flag for `check` text output to suppress info-level findings in CI logs (#9).
+- GitHub Action step summary and SARIF upload workflow recipes in `integrations/github-action/README.md` (#10).
+- SARIF 2.1.0 output validation unit tests in `pkg/report/sarif_test.go` (#19).
+- OpenSSF Scorecard workflow, CodeQL SAST analysis, Dependabot configuration, and keyless Cosign + SLSA build provenance release signing (#20).
+
+### Fixed
+- Use the published OASIS SARIF 2.1.0 schema URI in `pkg/report/sarif.go` (#19).
+- Pin all remaining GitHub Actions, `govulncheck`, and Docker base images by commit SHA / digest, and restore canonical Apache-2.0 `LICENSE` formatting (#20).
 
 ## [0.1.0] - 2026-12-06
 

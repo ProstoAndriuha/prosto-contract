@@ -45,7 +45,7 @@ func (e *ExitError) Unwrap() error { return e.Err }
 // Execute runs the CLI with the provided arguments and returns the exit code.
 func Execute(args []string, stdout, stderr io.Writer, info BuildInfo) int {
 	if info.Version == "" {
-		info.Version = "0.1.0"
+		info.Version = "0.1.1"
 	}
 	if info.Commit == "" {
 		info.Commit = "dev"
