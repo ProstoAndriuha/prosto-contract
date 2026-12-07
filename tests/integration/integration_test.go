@@ -320,3 +320,61 @@ func TestCLIJSONSchemaCompositionEvolution(t *testing.T) {
 		}
 	}
 }
+
+func TestCLIQuietHidesOnlyTextInfo(t *testing.T) {
+	root := repoRoot(t)
+	oldPath := filepath.Join(root, "examples", "json", "old.json")
+	newPath := filepath.Join(root, "examples", "json", "new.json")
+
+	check := func(args ...string) string {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		code := cli.Execute(append([]string{"check", oldPath, newPath}, args...), &stdout, &stderr, cli.BuildInfo{})
+		if code != 1 || stderr.Len() != 0 {
+			t.Fatalf("check %v: code=%d stderr=%s", args, code, stderr.String())
+		}
+		return stdout.String()
+	}
+	full := check()
+	infoLine := "✓ PC004  /username: property added\n"
+	want := strings.Replace(full, infoLine, "", 1)
+	if want == full || !strings.Contains(want, "2 errors · 1 warning · 1 information") {
+		t.Fatalf("expected an info finding and complete summary in:\n%s", full)
+	}
+	for _, flag := range []string{"--quiet", "-q"} {
+		if got := check(flag); got != want {
+			t.Fatalf("%s changed more than the info row:\n%s", flag, got)
+		}
+	}
+	for _, format := range []string{"json", "markdown", "sarif"} {
+		if got := check("--format", format, "--quiet"); got != check("--format", format) {
+			t.Fatalf("--quiet changed the %s report:\n%s", format, got)
+		}
+	}
+}
+
+func TestCLIQuietPreservesSuccessAndInputError(t *testing.T) {
+	dir := t.TempDir()
+	oldPath := filepath.Join(dir, "old.json")
+	newPath := filepath.Join(dir, "new.json")
+	if err := os.WriteFile(oldPath, []byte(`{"id":1}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(newPath, []byte(`{"id":1,"tag":"new"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := cli.Execute([]string{"check", "--quiet", oldPath, newPath}, &stdout, &stderr, cli.BuildInfo{})
+	out := stdout.String()
+	if code != 0 || stderr.Len() != 0 || strings.Contains(out, "PC004") ||
+		!strings.Contains(out, "Compatibility check passed") || !strings.Contains(out, "1 information") {
+		t.Fatalf("unexpected successful quiet check: code=%d stdout=%q stderr=%q", code, out, stderr.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	code = cli.Execute([]string{"check", "--quiet", oldPath, filepath.Join(dir, "missing.json")}, &stdout, &stderr, cli.BuildInfo{})
+	if code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "missing.json") {
+		t.Fatalf("unexpected quiet input error: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}

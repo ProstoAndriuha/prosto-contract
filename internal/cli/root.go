@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -104,6 +105,7 @@ type checkOptions struct {
 	maxBytes    int64
 	maxDepth    int
 	outputPath  string
+	quiet       bool
 }
 
 func newCheckCmd(reg *contract.Registry, stdout io.Writer, info BuildInfo) *cobra.Command {
@@ -132,6 +134,7 @@ func newCheckCmd(reg *contract.Registry, stdout io.Writer, info BuildInfo) *cobr
 	f.Int64Var(&opts.maxBytes, "max-bytes", opts.maxBytes, "Maximum input file size in bytes")
 	f.IntVar(&opts.maxDepth, "max-depth", opts.maxDepth, "Maximum input nesting depth")
 	f.StringVarP(&opts.outputPath, "output", "o", "", "Write report to file instead of stdout")
+	f.BoolVarP(&opts.quiet, "quiet", "q", false, "Hide info-level findings in text reports")
 
 	return cmd
 }
@@ -188,8 +191,16 @@ func runCheck(oldPath, newPath string, opts checkOptions, reg *contract.Registry
 	findings := rules.Evaluate(changes, pol)
 	res := report.BuildResult(info.Version, oldPath, newPath, adapterLabel, oldDoc.Kind, findings, pol)
 
+	// Keep the original result for the policy decision and structured reports.
+	presented := res
+	if opts.quiet && rep.Name() == "text" {
+		presented.Findings = slices.DeleteFunc(slices.Clone(res.Findings), func(f rules.Finding) bool {
+			return f.Severity == rules.SeverityInfo
+		})
+	}
+
 	var out bytes.Buffer
-	if err := rep.Render(&out, res); err != nil {
+	if err := rep.Render(&out, presented); err != nil {
 		return &ExitError{Code: 2, Err: fmt.Errorf("render %s report: %w", rep.Name(), err)}
 	}
 
