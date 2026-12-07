@@ -3,6 +3,7 @@
 [![CI](https://github.com/ProstoAndriuha/prosto-contract/actions/workflows/ci.yml/badge.svg)](https://github.com/ProstoAndriuha/prosto-contract/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Go Report Card](https://goreportcard.com/badge/github.com/ProstoAndriuha/prosto-contract)](https://goreportcard.com/report/github.com/ProstoAndriuha/prosto-contract)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ProstoAndriuha/prosto-contract/badge)](https://scorecard.dev/viewer/?uri=github.com/ProstoAndriuha/prosto-contract)
 [![OpenSSF Criticality](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ProstoAndriuha/openssf-scores/main/badges/prosto-contract.json)](https://github.com/ossf/criticality_score)
 
 **Catch breaking changes in data contracts, schemas, and configurations before you ship.**
