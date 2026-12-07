@@ -4,13 +4,14 @@ on:
   pull_request_target:
     types: [opened, reopened]
 
-permissions:
-  pull-requests: write
-  issues: read
+permissions: {}
 
 jobs:
   check-limits:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: read
     steps:
       - name: Check good first issue & concurrent PR limits
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
