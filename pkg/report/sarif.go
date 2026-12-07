@@ -7,7 +7,7 @@ import (
 	"github.com/ProstoAndriuha/prosto-contract/pkg/rules"
 )
 
-const sarifSchemaURL = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
+const sarifSchemaURL = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
 
 // SARIFReporter renders SARIF 2.1.0 output for GitHub Code Scanning and CI tools.
 type SARIFReporter struct{}
