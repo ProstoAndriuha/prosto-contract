@@ -126,7 +126,7 @@ func newCheckCmd(reg *contract.Registry, stdout io.Writer, info BuildInfo) *cobr
 	}
 
 	f := cmd.Flags()
-	f.StringVarP(&opts.adapterName, "adapter", "a", opts.adapterName, "Contract adapter (auto, json, jsonschema, yaml)")
+	f.StringVarP(&opts.adapterName, "adapter", "a", opts.adapterName, "Contract adapter name or auto")
 	f.StringVarP(&opts.format, "format", "f", opts.format, "Output format (text, json, markdown, sarif)")
 	f.StringVarP(&opts.policyPath, "policy", "p", "", "Path to YAML policy configuration file")
 	f.StringVar(&opts.mode, "mode", "", "Compatibility mode override (backward, strict, lenient)")

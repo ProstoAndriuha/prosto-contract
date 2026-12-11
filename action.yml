@@ -13,7 +13,7 @@ inputs:
     description: "Path to candidate (new) contract file"
     required: true
   adapter:
-    description: "Contract adapter (auto, json, jsonschema, yaml)"
+    description: "Contract adapter (auto, csv, json, jsonschema, yaml)"
     required: false
     default: "auto"
   format:
