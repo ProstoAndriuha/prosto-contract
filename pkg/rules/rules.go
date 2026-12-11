@@ -52,6 +52,7 @@ var catalog = []RuleMeta{
 	{ID: "PC013", Name: "nullability-removed", DefaultSeverity: SeverityError, Description: "Nullable field no longer permits null"},
 	{ID: "PC014", Name: "array-items-changed", DefaultSeverity: SeverityError, Description: "Array item type or schema changed incompatibly"},
 	{ID: "PC015", Name: "deprecated-added", DefaultSeverity: SeverityWarning, Description: "Field or schema node marked as deprecated"},
+	{ID: "PC016", Name: "property-reordered", DefaultSeverity: SeverityError, Description: "Existing CSV columns changed relative order"},
 }
 
 var metaByID = func() map[string]RuleMeta {
@@ -139,6 +140,8 @@ func mapChangeToRule(ct diff.ChangeType) (string, Severity) {
 		id = "PC014"
 	case diff.ChangeDeprecatedAdded:
 		id = "PC015"
+	case diff.ChangePropertyReordered:
+		id = "PC016"
 	default:
 		return "PC001", SeverityError
 	}

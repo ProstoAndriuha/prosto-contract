@@ -27,6 +27,7 @@ jobs:
 
       - name: Fuzz smoke tests
         run: |
+          go test ./adapters/csv -fuzz=FuzzCSVAdapter -fuzztime=3s
           go test ./adapters/json -fuzz=FuzzJSONAdapter -fuzztime=3s
           go test ./adapters/yaml -fuzz=FuzzYAMLAdapter -fuzztime=3s
           go test ./adapters/jsonschema -fuzz=FuzzJSONSchemaAdapter -fuzztime=3s
