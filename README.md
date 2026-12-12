@@ -8,7 +8,7 @@
 
 **Catch breaking changes in data contracts, schemas, and configurations before you ship.**
 
-ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, **YAML configurations**, and **`.env` files**, explicitly separating concrete structural samples from formal validation schemas.
+ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, **YAML configurations**, **CSV exports**, and **`.env` files**, explicitly separating concrete structural samples from formal validation schemas.
 
 ---
 
@@ -17,7 +17,7 @@ ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that v
 Existing tools focus on single ecosystems (`oasdiff` for OpenAPI, `Buf` for Protobuf, `dotenv-linter` for `.env` formatting). ProstoContract provides one lightweight, zero-AI-dependency engine for **data contracts, schemas, and application configs** with:
 
 - **Strict Sample vs. Schema separation** — never confuses concrete payload examples with formal JSON Schemas.
-- **Actionable rules (`PC001`–`PC015`)** — catches removed properties, type narrowing, newly required fields, tightened bounds, narrowed enums, restricted `additionalProperties`, removed nullability, and likely renames.
+- **Actionable rules (`PC001`–`PC016`)** — catches removed properties, type narrowing, newly required fields, tightened bounds, narrowed enums, restricted `additionalProperties`, removed nullability, likely renames, and reordered CSV columns.
 - **Policy-driven CI gates** — customize `backward` / `strict` / `lenient` modes, `ignore_paths`, and per-rule severities in `.prosto-contract.yaml`.
 - **Multiple report formats** — `text`, `json`, `markdown` (for PR comments), and `sarif` 2.1.0 (for GitHub Code Scanning).
 - **Safe by default** — bounded input sizes, depth limits, node-count caps against YAML alias bombs, cyclic `$ref` protection, and SHA-256 scalar hashing so raw secret values never appear in reports.
@@ -103,6 +103,36 @@ The composite Action downloads a prebuilt, SHA-256-verified release binary in se
 ```
 
 See [integrations/github-action/README.md](integrations/github-action/README.md) and [integrations/pre-commit/README.md](integrations/pre-commit/README.md) for CI/CD recipes.
+
+---
+
+## Badges & CI Integration
+
+If your project uses ProstoContract, you can add this badge to its README:
+
+```markdown
+[![Contracts checked with ProstoContract](https://img.shields.io/badge/contracts-ProstoContract-blue)](https://github.com/ProstoAndriuha/prosto-contract)
+```
+
+It links to this project and does not report a live check result. Keep your
+CI provider's status badge alongside it if you want to show the latest build.
+
+To run a check before committing, install the ProstoContract binary on
+`PATH` and add this entry to the `repos:` list in your project's
+`.pre-commit-config.yaml`:
+
+```yaml
+- repo: https://github.com/ProstoAndriuha/prosto-contract
+  rev: v0.1.1
+  hooks:
+    - id: prosto-contract-check
+      args: [contracts/v1/user.schema.json, contracts/v2/user.schema.json]
+```
+
+Run `pre-commit install`, then `pre-commit run prosto-contract-check --all-files`
+to verify the setup. The hook uses the two paths you give it, not the set of
+staged filenames. Keep the [GitHub Action above](#github-action) or your CI
+equivalent for a shared gate; local hooks are not a replacement for CI.
 
 ---
 

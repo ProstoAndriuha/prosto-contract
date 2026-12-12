@@ -38,3 +38,16 @@ func TestCatalogNonEmpty(t *testing.T) {
 		t.Fatalf("expected at least 15 rules, got %d", len(cat))
 	}
 }
+
+func TestEvaluateCSVReorder(t *testing.T) {
+	changes := []diff.Change{{Type: diff.ChangePropertyReordered, Path: "/", Kind: contract.KindSample}}
+	findings := rules.Evaluate(changes, policy.Policy{Mode: policy.ModeBackward})
+	if len(findings) != 1 || findings[0].RuleID != "PC016" || findings[0].Severity != rules.SeverityError {
+		t.Fatalf("got %+v, want PC016 error", findings)
+	}
+	pol := policy.Policy{Mode: policy.ModeBackward, Rules: map[string]string{"PC016": "warning"}}
+	findings = rules.Evaluate(changes, pol)
+	if len(findings) != 1 || findings[0].Severity != rules.SeverityWarning {
+		t.Fatalf("got %+v, want PC016 warning with policy override", findings)
+	}
+}
