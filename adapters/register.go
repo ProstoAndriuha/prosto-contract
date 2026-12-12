@@ -2,15 +2,17 @@
 package adapters
 
 import (
+	envadapter "github.com/ProstoAndriuha/prosto-contract/adapters/env"
 	jsonadapter "github.com/ProstoAndriuha/prosto-contract/adapters/json"
 	"github.com/ProstoAndriuha/prosto-contract/adapters/jsonschema"
 	yamladapter "github.com/ProstoAndriuha/prosto-contract/adapters/yaml"
 	"github.com/ProstoAndriuha/prosto-contract/pkg/contract"
 )
 
-// DefaultRegistry returns a Registry preloaded with all built-in P0 adapters.
+// DefaultRegistry returns a Registry preloaded with all built-in adapters.
 func DefaultRegistry() *contract.Registry {
 	reg := contract.NewRegistry()
+	_ = reg.Register(envadapter.New())
 	_ = reg.Register(jsonadapter.New())
 	_ = reg.Register(jsonschema.New())
 	_ = reg.Register(yamladapter.New())

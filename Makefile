@@ -18,6 +18,7 @@ test:
 	go test -race -v ./...
 
 fuzz:
+	go test ./adapters/env -fuzz=FuzzENVAdapter -fuzztime=5s
 	go test ./adapters/json -fuzz=FuzzJSONAdapter -fuzztime=5s
 	go test ./adapters/yaml -fuzz=FuzzYAMLAdapter -fuzztime=5s
 	go test ./adapters/jsonschema -fuzz=FuzzJSONSchemaAdapter -fuzztime=5s

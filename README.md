@@ -8,7 +8,7 @@
 
 **Catch breaking changes in data contracts, schemas, and configurations before you ship.**
 
-ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, and **YAML configurations**, explicitly separating concrete structural samples from formal validation schemas.
+ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, **YAML configurations**, and **`.env` files**, explicitly separating concrete structural samples from formal validation schemas.
 
 ---
 
@@ -77,6 +77,9 @@ reports are unaffected.
 # Check YAML configs and export SARIF 2.1.0
 ./bin/prosto-contract check examples/yaml/old.yaml examples/yaml/new.yaml --format sarif -o results.sarif
 
+# Compare environment keys without printing their values
+./bin/prosto-contract check .env.example .env
+
 # Apply a custom compatibility policy
 ./bin/prosto-contract check examples/json/old.json examples/json/new.json --policy examples/.prosto-contract.yaml
 
@@ -108,7 +111,7 @@ See [integrations/github-action/README.md](integrations/github-action/README.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — modular SDK design and extension points
 - [SPECIFICATION.md](SPECIFICATION.md) — rule catalog, exit codes, and compatibility semantics
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to add a new format adapter or compatibility rule
-- [ROADMAP.md](ROADMAP.md) — planned P1/P2 adapters (TOML, ENV, OpenAPI, CSV, Protobuf, GraphQL)
+- [ROADMAP.md](ROADMAP.md) — planned P1/P2 adapters (TOML, OpenAPI, CSV, Protobuf, GraphQL)
 - [docs/STARTER_ISSUES.md](docs/STARTER_ISSUES.md) — curated newcomer-friendly tasks
 - [SECURITY.md](SECURITY.md) — threat model, resource limits, and vulnerability reporting
 

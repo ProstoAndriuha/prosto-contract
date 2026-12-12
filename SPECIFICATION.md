@@ -4,10 +4,17 @@
 
 ProstoContract distinguishes two contract kinds:
 
-- **`sample`** (`json`, `yaml`): Concrete payload or config instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types, and missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
+- **`sample`** (`json`, `yaml`, `env`): Concrete payload or config instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types, and missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
 - **`schema`** (`jsonschema`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
 
 Comparing a `sample` file directly against a `schema` file is rejected with exit code `2`.
+
+### Environment files
+
+The `env` adapter recognizes files ending in `.env` and templates named `.env.example`. Use `--adapter env` for other filenames.
+Each line defines one `KEY=VALUE` pair with an optional `export` prefix. Keys match `[A-Za-z_][A-Za-z0-9_]*`. The last assignment to a key wins.
+Blank lines and `#` comments are ignored. In unquoted values, whitespace before `#` starts a comment. Single quotes preserve literal text and double quotes support escaped quotes, backslashes, newlines, carriage returns, and tabs.
+Values are strings, including empty values. The adapter hashes them for rename detection without expanding variables or storing the original values in the document.
 
 ## 2. Exit Codes
 
