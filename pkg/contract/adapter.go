@@ -99,6 +99,13 @@ func (r *Registry) Detect(filename string, peek []byte) (Adapter, error) {
 		}
 	}
 
+	// The final extension of a .env.example template is just ".example".
+	if filepath.Base(lower) == ".env.example" {
+		if a, ok := r.Get("env"); ok {
+			return a, nil
+		}
+	}
+
 	if ext == "" && len(bytes.TrimSpace(peek)) > 0 {
 		if a, ok := r.Get("yaml"); ok {
 			return a, nil
