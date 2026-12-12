@@ -103,6 +103,36 @@ See [integrations/github-action/README.md](integrations/github-action/README.md)
 
 ---
 
+## Badges & CI Integration
+
+If your project uses ProstoContract, you can add this badge to its README:
+
+```markdown
+[![Contracts checked with ProstoContract](https://img.shields.io/badge/contracts-ProstoContract-blue)](https://github.com/ProstoAndriuha/prosto-contract)
+```
+
+It links to this project and does not report a live check result. Keep your
+CI provider's status badge alongside it if you want to show the latest build.
+
+To run a check before committing, install the ProstoContract binary on
+`PATH` and add this entry to the `repos:` list in your project's
+`.pre-commit-config.yaml`:
+
+```yaml
+- repo: https://github.com/ProstoAndriuha/prosto-contract
+  rev: v0.1.1
+  hooks:
+    - id: prosto-contract-check
+      args: [contracts/v1/user.schema.json, contracts/v2/user.schema.json]
+```
+
+Run `pre-commit install`, then `pre-commit run prosto-contract-check --all-files`
+to verify the setup. The hook uses the two paths you give it, not the set of
+staged filenames. Keep the [GitHub Action above](#github-action) or your CI
+equivalent for a shared gate; local hooks are not a replacement for CI.
+
+---
+
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — modular SDK design and extension points
