@@ -4,7 +4,7 @@ Thank you for your interest in contributing! ProstoContract is designed around a
 
 ## Development Setup
 
-1. Install **Go 1.24+** (developed on Go 1.27.4).
+1. Install **Go 1.24+** (developed on Go 1.27.5).
 2. Fork and clone the repository:
    ```bash
    git clone https://github.com/ProstoAndriuha/prosto-contract.git
