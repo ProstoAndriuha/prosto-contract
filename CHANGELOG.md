@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- CSV sample adapter that detects removed, added, reordered, and type-changed columns (#6).
+
 ## [0.1.1] - 2026-12-08
 
 ### Added

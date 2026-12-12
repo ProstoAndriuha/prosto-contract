@@ -17,6 +17,7 @@ const (
 	ChangeTypeChanged               ChangeType = "type_changed"
 	ChangePropertyRemoved           ChangeType = "property_removed"
 	ChangePropertyAdded             ChangeType = "property_added"
+	ChangePropertyReordered         ChangeType = "property_reordered"
 	ChangePossibleRename            ChangeType = "possible_rename"
 	ChangeRequiredAdded             ChangeType = "required_added"
 	ChangeRequiredRemoved           ChangeType = "required_removed"
@@ -63,6 +64,10 @@ func Compare(oldDoc, newDoc *contract.Document) ([]Change, error) {
 
 func compareNodes(kind contract.Kind, path string, oldNode, newNode *contract.Node, out *[]Change) {
 	if oldNode == nil || newNode == nil {
+		return
+	}
+	if kind == contract.KindSample &&
+		(hasType(oldNode.Types, contract.TypeUnknown) || hasType(newNode.Types, contract.TypeUnknown)) {
 		return
 	}
 
@@ -146,20 +151,34 @@ func compareObjectNodes(kind contract.Kind, path string, oldNode, newNode *contr
 	sort.Strings(added)
 	sort.Strings(common)
 
-	// Detect possible renames deterministically among removed & added sibling properties.
-	usedAdded := make(map[string]bool, len(added))
 	renameTargets := make(map[string]string)
-	for _, remKey := range removed {
-		remProp := oldNode.Properties[remKey]
-		for _, addKey := range added {
-			if usedAdded[addKey] {
-				continue
-			}
-			addProp := newNode.Properties[addKey]
-			if isPossibleRename(kind, remKey, remProp, addKey, addProp) {
-				usedAdded[addKey] = true
-				renameTargets[remKey] = addKey
-				break
+	ordered := len(oldNode.PropertyOrder) > 0 && len(newNode.PropertyOrder) > 0
+	if ordered {
+		oldOrder := sharedPropertyOrder(oldNode.PropertyOrder, newNode.Properties)
+		newOrder := sharedPropertyOrder(newNode.PropertyOrder, oldNode.Properties)
+		if !slices.Equal(oldOrder, newOrder) {
+			*out = append(*out, Change{
+				Type:   ChangePropertyReordered,
+				Path:   path,
+				Kind:   kind,
+				Detail: "existing columns changed order",
+			})
+		}
+	} else {
+		// Detect possible renames among removed and added sibling properties.
+		usedAdded := make(map[string]bool, len(added))
+		for _, remKey := range removed {
+			remProp := oldNode.Properties[remKey]
+			for _, addKey := range added {
+				if usedAdded[addKey] {
+					continue
+				}
+				addProp := newNode.Properties[addKey]
+				if isPossibleRename(kind, remKey, remProp, addKey, addProp) {
+					usedAdded[addKey] = true
+					renameTargets[remKey] = addKey
+					break
+				}
 			}
 		}
 	}
@@ -231,6 +250,16 @@ func compareObjectNodes(kind contract.Kind, path string, oldNode, newNode *contr
 	for _, k := range common {
 		compareNodes(kind, contract.JoinPointer(path, k), oldNode.Properties[k], newNode.Properties[k], out)
 	}
+}
+
+func sharedPropertyOrder(order []string, properties map[string]*contract.Node) []string {
+	shared := make([]string, 0, len(order))
+	for _, name := range order {
+		if _, ok := properties[name]; ok {
+			shared = append(shared, name)
+		}
+	}
+	return shared
 }
 
 func compareArrayItems(kind contract.Kind, path string, oldItems, newItems *contract.Node, out *[]Change) {

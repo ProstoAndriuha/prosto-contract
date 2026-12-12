@@ -8,7 +8,7 @@
 
 **Catch breaking changes in data contracts, schemas, and configurations before you ship.**
 
-ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, and **YAML configurations**, explicitly separating concrete structural samples from formal validation schemas.
+ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, **YAML configurations**, and **CSV exports**, explicitly separating concrete structural samples from formal validation schemas.
 
 ---
 
@@ -17,7 +17,7 @@ ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that v
 Existing tools focus on single ecosystems (`oasdiff` for OpenAPI, `Buf` for Protobuf, `dotenv-linter` for `.env` formatting). ProstoContract provides one lightweight, zero-AI-dependency engine for **data contracts, schemas, and application configs** with:
 
 - **Strict Sample vs. Schema separation** — never confuses concrete payload examples with formal JSON Schemas.
-- **Actionable rules (`PC001`–`PC015`)** — catches removed properties, type narrowing, newly required fields, tightened bounds, narrowed enums, restricted `additionalProperties`, removed nullability, and likely renames.
+- **Actionable rules (`PC001`–`PC016`)** — catches removed properties, type narrowing, newly required fields, tightened bounds, narrowed enums, restricted `additionalProperties`, removed nullability, likely renames, and reordered CSV columns.
 - **Policy-driven CI gates** — customize `backward` / `strict` / `lenient` modes, `ignore_paths`, and per-rule severities in `.prosto-contract.yaml`.
 - **Multiple report formats** — `text`, `json`, `markdown` (for PR comments), and `sarif` 2.1.0 (for GitHub Code Scanning).
 - **Safe by default** — bounded input sizes, depth limits, node-count caps against YAML alias bombs, cyclic `$ref` protection, and SHA-256 scalar hashing so raw secret values never appear in reports.

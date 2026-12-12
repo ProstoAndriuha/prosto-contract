@@ -34,6 +34,8 @@ const (
 	TypeBoolean ValueType = "boolean"
 	TypeNull    ValueType = "null"
 	TypeAny     ValueType = "any"
+	// TypeUnknown records that a sample supplied no values to infer a type.
+	TypeUnknown ValueType = "unknown"
 )
 
 // Constraints captures validation bounds and metadata on a schema node.
@@ -68,6 +70,8 @@ type Node struct {
 	// ValueHash holds a SHA-256 digest of a normalized scalar sample value so
 	// rename detection works without retaining or leaking raw secret values.
 	ValueHash string
+	// PropertyOrder optionally lists all object property names in source order.
+	PropertyOrder []string
 }
 
 // Document is the normalized output of an Adapter.
