@@ -5,7 +5,7 @@
 ProstoContract distinguishes two contract kinds:
 
 - **`sample`** (`json`, `yaml`, `csv`, `env`): Concrete payload, config, or tabular instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types. In JSON, YAML, and `.env`, missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
-- **`schema`** (`jsonschema`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
+- **`schema`** (`jsonschema`, `sql`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
 
 Comparing a `sample` file directly against a `schema` file is rejected with exit code `2`.
 
@@ -65,3 +65,31 @@ Type inference treats whitespace-only cells as blank, recognizes `true` and `fal
 CSV checks report a removed column (`PC002`), added column (`PC004`), changed inferred type (`PC001`), or different relative order of shared columns (`PC016`). A rename is reported as a removal and an addition.
 
 The root, each header column and each visited data cell count toward `MaxNodes`. The adapter checks this budget and rejects rows wider than the header before allocating parsed fields. Over-limit input fails with exit code `2`.
+
+## 7. SQL DDL Schema Contracts
+
+The `sql` adapter reads `.sql` files and treats each `CREATE TABLE` statement as an object whose properties are the table's columns. Other statements are skipped, except the `ALTER TABLE ... ALTER [COLUMN] ...` forms that set or drop a default, add an identity, or set or drop `NOT NULL`, which `pg_dump` writes after the tables. `CREATE TABLE ... AS SELECT` and `PARTITION OF` tables have no column list and are skipped. A file without any `CREATE TABLE` statement fails with exit code `2`.
+
+Comments, string literals, `"quoted"`, `` `quoted` `` and `[quoted]` identifiers, and PostgreSQL dollar-quoted bodies are read as single tokens. Unquoted names are folded to lower case and quoted names are kept as written. A schema-qualified name such as `public.users` is kept with its dot.
+
+Columns map to types as follows:
+
+| SQL type | Contract |
+| :--- | :--- |
+| `smallint`, `integer`, `bigint`, `serial` and their aliases, with `UNSIGNED` | `integer` with the type's `minimum` and `maximum` |
+| `numeric(p, s)`, `decimal(p, s)` | `number` with `exclusiveMinimum` and `exclusiveMaximum` of ±10^(p−s) |
+| `real`, `float`, `double precision`, `money` | `number` |
+| `boolean` | `boolean` |
+| `char(n)`, `varchar(n)` and their aliases | `string` with `maxLength` n (`char` without a length is 1) |
+| `text` and its aliases | `string` |
+| `uuid`, `date`, `time`, `timestamp`, `interval`, binary and network types | `string` with a `format` |
+| `enum('a', 'b')` | `string` with `enum` |
+| `json`, `jsonb` | `any` |
+| `T[]`, `T ARRAY` | `array` of `T`, one level per dimension |
+| other types | `any` with the type name as `format` |
+
+A column is nullable unless it is `NOT NULL`, a `PRIMARY KEY` column, or a `serial` column. A non-nullable column is required unless it has a `DEFAULT`, is generated, or is an identity, `AUTO_INCREMENT` or `serial` column, because only required columns make an `INSERT` that leaves them out fail.
+
+SQL checks therefore report a dropped table or column (`PC002`), a narrowed length or numeric range (`PC007`), an incompatible type change (`PC001`), a column that became `NOT NULL` (`PC013`), and a new or existing column that an `INSERT` must now supply (`PC005`). New tables and columns are informational (`PC004`). A column renamed to a similar name can be reported as a possible rename (`PC003`). Column order, indexes, foreign keys and `CHECK` constraints are not compared.
+
+The root, each table, each column and each array level count toward `MaxNodes`. Tables are at depth 2 and columns at depth 3.
