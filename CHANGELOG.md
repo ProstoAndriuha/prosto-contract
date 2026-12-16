@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- SQL DDL adapter that detects dropped tables and columns, narrowed types, `NULL` to `NOT NULL` changes and new columns that inserts must supply (#13).
 - CSV sample adapter that detects removed, added, reordered, and type-changed columns (#6).
 - An `env` adapter that checks environment files for removed, added, and possibly renamed keys without exposing values (#2).
 
