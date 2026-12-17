@@ -5,7 +5,7 @@
 ProstoContract distinguishes two contract kinds:
 
 - **`sample`** (`json`, `yaml`, `csv`, `env`): Concrete payload, config, or tabular instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types. In JSON, YAML, and `.env`, missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
-- **`schema`** (`jsonschema`, `sql`, `graphql`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
+- **`schema`** (`jsonschema`, `sql`, `graphql`, `proto`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
 
 Comparing a `sample` file directly against a `schema` file is rejected with exit code `2`.
 
@@ -115,3 +115,28 @@ Arguments and input fields are nullable unless their type ends in `!`, and they 
 GraphQL checks therefore report a removed type, field, argument, input field or enum value (`PC002`, `PC009`), a changed field or argument type (`PC001`, or `PC007` when the named type changes), a new argument or input field that callers must send (`PC005`), and an argument or input field that became non-null (`PC013`). New types, fields and optional arguments are informational (`PC004`), and `@deprecated` fields and arguments raise `PC015`. Implemented interfaces, directives on types and descriptions are not compared.
 
 The root, each type, each field and argument, and each list level count toward `MaxNodes`. Types are at depth 2 and fields and arguments at depth 3.
+
+## 9. Protobuf Schema Contracts
+
+The `proto` adapter reads `.proto` files written for `proto2`, `proto3` or editions. Messages, enums and services become properties of the root keyed by their fully qualified name, such as `/shop.v1.Order` or `/shop.v1.Order.Line` for a nested message. Imports are not followed, so a type from another file keeps the name it is written with. Options other than `deprecated`, `extend` blocks and extension ranges are read and skipped. A file without any message, enum or service fails with exit code `2`, and so does a file that protoc would reject because a message uses a field number or name twice or uses a reserved number or name.
+
+Each field is a property of its message keyed by its name. Its `format` records the field number, the wire encoding and the oneof, for example `field 2, varint` or `field 9, message shop.v1.Address, oneof contact`:
+
+| Protobuf type | Contract type | Wire encoding |
+| :--- | :--- | :--- |
+| `int32`, `int64`, `uint32`, `uint64` | `integer` | `varint` |
+| `bool` | `boolean` | `varint` |
+| `sint32`, `sint64` | `integer` | `zigzag varint` |
+| `fixed32`, `sfixed32` / `fixed64`, `sfixed64` | `integer` | `fixed32` / `fixed64` |
+| `float` / `double` | `number` | `float` / `double` |
+| `string`, `bytes` | `string` | `length-delimited` |
+| enum | `string` | `enum` and its name |
+| message, proto2 group | `object` | `message` or `group` and its name |
+| `map<K, V>` | `object` | `map<K, V>` with the encodings of both |
+| type from another file | `any` (`object` for `google.protobuf.*`) | `type` and its name |
+
+`repeated` fields are arrays of their element type. proto2 `required` fields are required properties. A reserved field name becomes a property of type `any`, so a field that is deleted and whose name is reserved is not reported. Enums are `string` nodes whose `enum` values are `NAME = number`. Each RPC method is a property of its service with the format `rpc (Request) returns (stream Response)`.
+
+Protobuf checks therefore report a removed field, message, enum or RPC method (`PC002`), a field whose number, wire encoding or oneof changed and an RPC whose request, response or streaming changed (`PC007`), a field whose contract type changed, such as singular to `repeated` or a number to a message (`PC001`), a removed or renumbered enum value (`PC009`), a new proto2 `required` field (`PC005`) and a new `deprecated` option (`PC015`). Types with the same wire encoding, such as `int32` and `int64` or `string` and `bytes`, can replace each other without a finding. A reused field number shows up as the removal of the old field. Renaming a field or an RPC method is reported as a removal and an addition, or as a possible rename (`PC003`) when the names are similar, because the JSON mapping and generated code use the names. New fields, messages, enums, values and methods are informational (`PC004`, `PC010`).
+
+The root, each message, enum and service, each field, reserved name and method, and each array level count toward `MaxNodes`. Definitions are at depth 2 and fields at depth 3. Each nested message, enum, oneof or option value adds one level of nesting, which `MaxDepth` also limits. Comments aside, a file may hold at most 16 tokens per allowed node plus 64, so the parser stops early on input that could never fit the node budget.
