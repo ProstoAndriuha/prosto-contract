@@ -5,7 +5,7 @@
 ProstoContract distinguishes two contract kinds:
 
 - **`sample`** (`json`, `yaml`, `csv`, `env`): Concrete payload, config, or tabular instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types. In JSON, YAML, and `.env`, missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
-- **`schema`** (`jsonschema`, `sql`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
+- **`schema`** (`jsonschema`, `sql`, `graphql`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
 
 Comparing a `sample` file directly against a `schema` file is rejected with exit code `2`.
 
@@ -93,3 +93,25 @@ A column is nullable unless it is `NOT NULL`, a `PRIMARY KEY` column, or a `seri
 SQL checks therefore report a dropped table or column (`PC002`), a narrowed length or numeric range (`PC007`), an incompatible type change (`PC001`), a column that became `NOT NULL` (`PC013`), and a new or existing column that an `INSERT` must now supply (`PC005`). New tables and columns are informational (`PC004`). A column renamed to a similar name can be reported as a possible rename (`PC003`). Column order, indexes, foreign keys and `CHECK` constraints are not compared.
 
 The root, each table, each column and each array level count toward `MaxNodes`. Tables are at depth 2 and columns at depth 3.
+
+## 8. GraphQL SDL Schema Contracts
+
+The `graphql` adapter reads `.graphql`, `.graphqls` and `.gql` schema files. Each named type becomes an object under the root, and `extend` definitions add to the type they extend. `schema` and `directive` definitions are skipped. A file without any type definition, or one that holds operations such as `query { ... }`, fails with exit code `2`.
+
+| GraphQL | Contract |
+| :--- | :--- |
+| `type`, `interface`, `input` | `object` with `format` set to the kind; fields are its properties |
+| field argument `arg` of field `f` | property `f(arg)` of the field's type |
+| `enum` | `string` with its values as `enum` |
+| `union` | `object` with its member types as `enum` |
+| `scalar` | `any` with `format` `scalar` |
+| `Int`, `Float`, `String`, `Boolean` | `integer`, `number`, `string`, `boolean` |
+| `ID` | `string` with `format` `ID` |
+| any other named type | the named type's contract type, with the type name as `format` |
+| `[T]` | `array` of `T` |
+
+Arguments and input fields are nullable unless their type ends in `!`, and they are required when it does and they have no default value. Output fields record no nullability: making an output field non-null is safe for clients while the engine treats removed nullability as breaking, so neither direction is reported for output fields.
+
+GraphQL checks therefore report a removed type, field, argument, input field or enum value (`PC002`, `PC009`), a changed field or argument type (`PC001`, or `PC007` when the named type changes), a new argument or input field that callers must send (`PC005`), and an argument or input field that became non-null (`PC013`). New types, fields and optional arguments are informational (`PC004`), and `@deprecated` fields and arguments raise `PC015`. Implemented interfaces, directives on types and descriptions are not compared.
+
+The root, each type, each field and argument, and each list level count toward `MaxNodes`. Types are at depth 2 and fields and arguments at depth 3.
