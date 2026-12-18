@@ -4,7 +4,7 @@
 
 ProstoContract distinguishes two contract kinds:
 
-- **`sample`** (`json`, `yaml`, `csv`, `env`): Concrete payload, config, or tabular instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types. In JSON, YAML, and `.env`, missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
+- **`sample`** (`json`, `yaml`, `toml`, `csv`, `env`): Concrete payload, config, or tabular instances. Type changes (even `integer` -> `number`) are treated as breaking because sample consumers may deserialize exact scalar types. In JSON, YAML, and `.env`, missing sibling properties with identical types and matching value hashes or similar names trigger `PC003` (`possible rename`).
 - **`schema`** (`jsonschema`, `sql`, `graphql`, `proto`): Formal validation contracts. Widening (`integer` -> `number`, or adding an allowed union type) is backward-compatible, whereas tightening constraints (`required`, `minLength`, `maxLength`, `minimum`, `maximum`, `enum`, `additionalProperties: false`, removing `nullable`) is breaking.
 
 Comparing a `sample` file directly against a `schema` file is rejected with exit code `2`.

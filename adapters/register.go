@@ -9,6 +9,7 @@ import (
 	"github.com/ProstoAndriuha/prosto-contract/adapters/jsonschema"
 	protoadapter "github.com/ProstoAndriuha/prosto-contract/adapters/proto"
 	sqladapter "github.com/ProstoAndriuha/prosto-contract/adapters/sql"
+	tomladapter "github.com/ProstoAndriuha/prosto-contract/adapters/toml"
 	yamladapter "github.com/ProstoAndriuha/prosto-contract/adapters/yaml"
 	"github.com/ProstoAndriuha/prosto-contract/pkg/contract"
 )
@@ -23,6 +24,7 @@ func DefaultRegistry() *contract.Registry {
 	_ = reg.Register(jsonschema.New())
 	_ = reg.Register(protoadapter.New())
 	_ = reg.Register(sqladapter.New())
+	_ = reg.Register(tomladapter.New())
 	_ = reg.Register(yamladapter.New())
 	return reg
 }
