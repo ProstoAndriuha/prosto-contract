@@ -8,7 +8,7 @@
 
 **Catch breaking changes in data contracts, schemas, and configurations before you ship.**
 
-ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, **YAML configurations**, **CSV exports**, **`.env` files**, **SQL DDL (`CREATE TABLE`)**, **GraphQL SDL schemas**, and **Protobuf (`.proto`)**, explicitly separating concrete structural samples from formal validation schemas.
+ProstoContract is a fast, deterministic Go CLI, Go SDK, and GitHub Action that verifies backward compatibility across **JSON payloads**, **JSON Schema (Draft 4–2020-12)**, **YAML configurations**, **TOML configurations**, **CSV exports**, **`.env` files**, **SQL DDL (`CREATE TABLE`)**, **GraphQL SDL schemas**, and **Protobuf (`.proto`)**, explicitly separating concrete structural samples from formal validation schemas.
 
 ---
 
