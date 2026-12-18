@@ -7,6 +7,7 @@ import (
 	graphqladapter "github.com/ProstoAndriuha/prosto-contract/adapters/graphql"
 	jsonadapter "github.com/ProstoAndriuha/prosto-contract/adapters/json"
 	"github.com/ProstoAndriuha/prosto-contract/adapters/jsonschema"
+	protoadapter "github.com/ProstoAndriuha/prosto-contract/adapters/proto"
 	sqladapter "github.com/ProstoAndriuha/prosto-contract/adapters/sql"
 	yamladapter "github.com/ProstoAndriuha/prosto-contract/adapters/yaml"
 	"github.com/ProstoAndriuha/prosto-contract/pkg/contract"
@@ -20,6 +21,7 @@ func DefaultRegistry() *contract.Registry {
 	_ = reg.Register(graphqladapter.New())
 	_ = reg.Register(jsonadapter.New())
 	_ = reg.Register(jsonschema.New())
+	_ = reg.Register(protoadapter.New())
 	_ = reg.Register(sqladapter.New())
 	_ = reg.Register(yamladapter.New())
 	return reg
