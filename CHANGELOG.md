@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- TOML sample adapter that checks configuration structure and types without exposing scalar values (#1).
 - Protobuf adapter that detects removed fields, reused or changed field numbers, wire type changes, removed enum values and removed or renamed RPC methods in `.proto` files (#16).
 - SQL DDL adapter that detects dropped tables and columns, narrowed types, `NULL` to `NOT NULL` changes and new columns that inserts must supply (#13).
 - GraphQL SDL adapter that detects removed types, fields and enum values, changed field types and new required arguments (#12).
