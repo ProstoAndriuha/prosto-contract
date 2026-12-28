@@ -28,4 +28,4 @@ jobs:
           base: origin/${{ github.base_ref }}
           head: HEAD
           test-cmd: "go test ./..."
-          strict: "false"
+          strict: "true"
