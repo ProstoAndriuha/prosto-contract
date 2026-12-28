@@ -23,7 +23,7 @@ jobs:
           cache: true
 
       - name: Run fixproof
-        uses: ProstoAndriuha/fixproof@1eeb2f5951dbf653f8d95feb84203992afa93121 # v0.1.0
+        uses: ProstoAndriuha/fixproof@db33b73d54cec391f2f90f3cf4a4a543be4d0650 # v0.2.0
         with:
           base: origin/${{ github.base_ref }}
           head: HEAD
